@@ -1,0 +1,24 @@
+name: Verify hydration fix
+on:
+  push:
+    branches: [verify/hydration-siblings]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          node-version: '22'
+      - run: pnpm playwright install chromium
+      - run: pnpm test hydration -t head-mismatch-missing-end
+      - run: pnpm test
+      - if: ${{ !cancelled() }}
+        run: pnpm lint
